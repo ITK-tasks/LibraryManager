@@ -2,6 +2,7 @@ package com.itk.LibraryManager.service;
 
 import com.itk.LibraryManager.dto.BookCreateDto;
 import com.itk.LibraryManager.dto.BookResponseDto;
+import com.itk.LibraryManager.exception.NotFoundException;
 import com.itk.LibraryManager.model.Book;
 import com.itk.LibraryManager.repository.BookRepository;
 import com.itk.LibraryManager.util.BookMapper;
@@ -30,5 +31,13 @@ public class BookService {
     public List<BookResponseDto> getAll(int page, int size) {
         int offset = page * size;
         return repo.findAll(size, offset).stream().map(mapper::toDto).toList();
+    }
+
+    public BookResponseDto getById(Long id) {
+        try {
+            return mapper.toDto(repo.findById(id));
+        } catch (Exception e) {
+            throw new NotFoundException(String.format("Книга не найдена: %d", id));
+        }
     }
 }

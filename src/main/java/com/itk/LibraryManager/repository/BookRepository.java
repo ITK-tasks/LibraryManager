@@ -30,4 +30,13 @@ public class BookRepository {
                         rs.getDate("publication_year").toLocalDate()
                 ), limit, offset);
     }
+
+    public Book findById(Long id) {
+        String sql = "SELECT * FROM book WHERE id = ?";
+        return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> new Book(
+                        rs.getLong("id"),
+                        rs.getString("title"),
+                        rs.getString("author"),
+                        rs.getDate("publication_year").toLocalDate()), id);
+    }
 }
