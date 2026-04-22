@@ -6,10 +6,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,6 +45,39 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
                 .body(new ErrorResponse(415, "Content-Type должен быть application/json",
                         request.getRequestURI()));
+    }
+
+
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+            HttpServletRequest request) {
+        log.warn("JSON parse error: {}", ex.getMessage());
+        StringBuilder sb = new StringBuilder( "Неверный формат данных.");
+        if (ex.getMessage().contains("LocalDate")) {
+            sb.append("Поле 'publicationYear' должно быть в формате ГГГГ-ММ-ДД (например, 2024-12-31)");
+        } else {
+            sb.append("Проверьте формат отправляемых данных");
+        }
+        return ResponseEntity.badRequest().body(new ErrorResponse(
+                400, sb.toString(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+                                                            HttpServletRequest request) {
+        log.warn(ex.getMessage());
+        String fieldName = ex.getName();
+        String requiredType;
+        if (ex.getRequiredType() != null) {
+            requiredType = ex.getRequiredType().getSimpleName();
+        } else {
+            requiredType = "unknown";
+        }
+        String message = String.format("Параметр '%s' имеет неверный тип. Ожидается: %s", fieldName, requiredType
+        );
+        return ResponseEntity.badRequest().body(new ErrorResponse(
+                400, message, request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

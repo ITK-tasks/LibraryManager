@@ -33,10 +33,10 @@ services:
     ports:
       - "8080:8080"
     networks:
-      - shop-network
+      - library-network
 
 networks:
-  shop-network:
+  library-network:
     driver: bridge
 
 volumes:
