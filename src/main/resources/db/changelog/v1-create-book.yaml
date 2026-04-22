@@ -26,4 +26,4 @@ databaseChangeLog:
                   name: publication_year
                   type: DATE
                   constraints:
-                    nullable: true
+                    nullable: false

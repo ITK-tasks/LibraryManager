@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
+
 
 @Repository
 public class BookRepository {
@@ -19,7 +21,7 @@ public class BookRepository {
     public Long save(Book book) {
         String sql = "INSERT INTO book(title, author, publication_year) VALUES (?, ?, ?) RETURNING id";
         return jdbcTemplate.queryForObject(sql,Long.class,book.getTitle(),
-                book.getAuthor(), book.getPublicationYear());
+                book.getAuthor(), Date.valueOf(book.getPublicationYear()));
     }
 
     public List<Book> findAll(int limit, int offset) {
@@ -32,13 +34,15 @@ public class BookRepository {
                 ), limit, offset);
     }
 
-    public Book findById(Long id) {
+    public Optional<Book> findById(Long id) {
         String sql = "SELECT * FROM book WHERE id = ?";
-        return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> new Book(
-                        rs.getLong("id"),
-                        rs.getString("title"),
-                        rs.getString("author"),
-                        rs.getDate("publication_year").toLocalDate()), id);
+        List<Book> list = jdbcTemplate.query(sql, (rs, rowNum) -> new Book(
+                rs.getLong("id"),
+                rs.getString("title"),
+                rs.getString("author"),
+                rs.getDate("publication_year").toLocalDate()
+        ), id);
+        return list.stream().findFirst();
     }
 
     public void update(Book book) {

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: zhe
+      changes:
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "Clean Code" }
+              - column: { name: author, value: "Robert Martin" }
+              - column: { name: publication_year, valueDate: "2008-08-01" }
+
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "Effective Java" }
+              - column: { name: author, value: "Joshua Bloch" }
+              - column: { name: publication_year, valueDate: "2018-01-01" }
+
+        - insert:
+            tableName: book
+            columns:
+              - column: { name: title, value: "Spring in Action" }
+              - column: { name: author, value: "Craig Walls" }
+              - column: { name: publication_year, valueDate: "2020-05-10" }

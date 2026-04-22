@@ -24,30 +24,35 @@ public class BookService {
     }
 
     public Long create(BookCreateDto dto) {
-        Book book = mapper.toEntity(dto);
-        return repo.save(book);
+        return repo.save(mapper.toEntity(dto));
     }
 
+    @Transactional(readOnly = true)
     public List<BookResponseDto> getAll(int page, int size) {
         int offset = page * size;
-        return repo.findAll(size, offset).stream().map(mapper::toDto).toList();
+        List<Book> books = repo.findAll(size, offset);
+        return books.stream().map(mapper::toDto).toList();
     }
 
+    @Transactional(readOnly = true)
     public BookResponseDto getById(Long id) {
-        try {
-            return mapper.toDto(repo.findById(id));
-        } catch (Exception e) {
-            throw new NotFoundException(String.format("Книга не найдена: %d", id));
-        }
+        return repo.findById(id)
+                .map(mapper::toDto)
+                .orElseThrow(() -> new NotFoundException("Книга не найдена: " + id));
     }
+
 
     public void update(Long id, BookCreateDto dto) {
-        getById(id);
+        if (repo.findById(id).isEmpty()) {
+            throw new NotFoundException("Книга не найдена: " + id);
+        }
         repo.update(mapper.toEntity(dto, id));
     }
 
     public void delete(Long id) {
-        getById(id);
+        if (repo.findById(id).isEmpty()) {
+            throw new NotFoundException("Книга не найдена: " + id);
+        }
         repo.delete(id);
     }
 }
