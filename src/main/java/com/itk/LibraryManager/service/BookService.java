@@ -40,4 +40,9 @@ public class BookService {
             throw new NotFoundException(String.format("Книга не найдена: %d", id));
         }
     }
+
+    public void update(Long id, BookCreateDto dto) {
+        getById(id);
+        repo.update(mapper.toEntity(dto, id));
+    }
 }

@@ -12,6 +12,10 @@ public class BookMapper {
         return new Book(null, dto.getTitle(), dto.getAuthor(), dto.getPublicationYear());
     }
 
+    public Book toEntity(BookCreateDto dto, Long id) {
+        return new Book(id, dto.getTitle(), dto.getAuthor(), dto.getPublicationYear());
+    }
+
     public BookResponseDto toDto(Book book) {
         BookResponseDto dto = new BookResponseDto();
         dto.setId(book.getId());

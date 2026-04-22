@@ -4,6 +4,7 @@ import com.itk.LibraryManager.model.Book;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -38,5 +39,11 @@ public class BookRepository {
                         rs.getString("title"),
                         rs.getString("author"),
                         rs.getDate("publication_year").toLocalDate()), id);
+    }
+
+    public void update(Book book) {
+        String sql = "UPDATE book SET title=?, author=?, publication_year=? WHERE id=?";
+        jdbcTemplate.update(sql,book.getTitle(), book.getAuthor(), Date.valueOf(book.getPublicationYear()),
+                book.getId());
     }
 }
