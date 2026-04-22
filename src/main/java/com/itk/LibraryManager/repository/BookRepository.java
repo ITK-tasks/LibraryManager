@@ -46,4 +46,8 @@ public class BookRepository {
         jdbcTemplate.update(sql,book.getTitle(), book.getAuthor(), Date.valueOf(book.getPublicationYear()),
                 book.getId());
     }
+
+    public void delete(Long id) {
+        jdbcTemplate.update("DELETE FROM book WHERE id=?", id);
+    }
 }

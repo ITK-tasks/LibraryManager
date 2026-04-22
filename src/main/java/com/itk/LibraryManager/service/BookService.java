@@ -45,4 +45,9 @@ public class BookService {
         getById(id);
         repo.update(mapper.toEntity(dto, id));
     }
+
+    public void delete(Long id) {
+        getById(id);
+        repo.delete(id);
+    }
 }
