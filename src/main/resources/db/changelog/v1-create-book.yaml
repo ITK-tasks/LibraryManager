@@ -24,6 +24,6 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: publication_year
-                  type: INT
+                  type: DATE
                   constraints:
                     nullable: true
