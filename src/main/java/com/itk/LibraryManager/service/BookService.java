@@ -1,11 +1,14 @@
 package com.itk.LibraryManager.service;
 
 import com.itk.LibraryManager.dto.BookCreateDto;
+import com.itk.LibraryManager.dto.BookResponseDto;
 import com.itk.LibraryManager.model.Book;
 import com.itk.LibraryManager.repository.BookRepository;
 import com.itk.LibraryManager.util.BookMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -22,5 +25,10 @@ public class BookService {
     public Long create(BookCreateDto dto) {
         Book book = mapper.toEntity(dto);
         return repo.save(book);
+    }
+
+    public List<BookResponseDto> getAll(int page, int size) {
+        int offset = page * size;
+        return repo.findAll(size, offset).stream().map(mapper::toDto).toList();
     }
 }
